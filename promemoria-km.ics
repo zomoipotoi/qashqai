@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//manutenzione-qashqai//IT
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:km-qashqai-mensile@manutenzione-qashqai
+DTSTAMP:20261127T090000Z
+DTSTART;VALUE=DATE:20261201
+RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+SUMMARY:Qashqai: aggiorna i km e controlla i livelli
+DESCRIPTION:Apri l'app Qashqai\, inserisci i km e fai la verifica mensile (olio\, refrigerante\, freni\, gomme\, luci).
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Aggiorna i km della Qashqai
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

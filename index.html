@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Qashqai">
+<meta name="theme-color" content="#2a6fdb">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Manutenzione Qashqai</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1b;--ink2:#5c5c58;--line:#e2e1dc;--acc:#2a6fdb;
+  --ok:#2e7d32;--okbg:#e5f4e4;--warn:#9a6200;--warnbg:#f9eeda;--bad:#b3261e;--badbg:#fbebeb;--nd:#6b6b66;--ndbg:#f0efec}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#22221f;--ink:#ecebe6;--ink2:#a9a8a1;--line:#3a3a36;--acc:#6ea0f0;
+  --ok:#8fd18f;--okbg:#1f3320;--warn:#f0c060;--warnbg:#3a2f14;--bad:#f28b82;--badbg:#3d1f1d;--nd:#a9a8a1;--ndbg:#2c2c29}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header h1{margin:0;font-size:17px}
+header .sub{color:var(--ink2);font-size:13px}
+nav{display:flex;gap:4px;margin-top:8px;overflow-x:auto}
+nav button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:860px;margin:0 auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.it{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.it .nome{font-weight:600}
+.it .det{grid-column:1/-1;color:var(--ink2);font-size:13px}
+.bar{grid-column:1/-1;height:6px;background:var(--ndbg);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.s-bad{color:var(--bad);background:var(--badbg)} .s-warn{color:var(--warn);background:var(--warnbg)}
+.s-ok{color:var(--ok);background:var(--okbg)} .s-nd{color:var(--nd);background:var(--ndbg)}
+.b-bad{background:var(--bad)} .b-warn{background:var(--warn)} .b-ok{background:var(--ok)}
+button.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.del{color:var(--bad)}
+button.small{padding:3px 9px;font-size:13px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+input[type=number]{width:120px}
+label{font-size:13px;color:var(--ink2);display:block;margin-bottom:2px}
+.f{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2);font-size:13px}
+h2{font-size:15px;margin:16px 0 8px}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px}
+.chk label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px;margin:0}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:560px;width:calc(100% - 24px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.hide{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:700px){input,select,textarea{font-size:16px}} /* iPhone: niente zoom sui campi */
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titolo">Manutenzione Qashqai</h1>
+  <div class="sub" id="sottotitolo"></div>
+  <nav id="nav">
+    <button data-v="stato" class="on">Scadenze</button>
+    <button data-v="km">Km</button>
+    <button data-v="registro">Registro</button>
+    <button data-v="piano">Piano</button>
+    <button data-v="dati">Backup</button>
+  </nav>
+</header>
+<main>
+  <section id="v-stato"></section>
+  <section id="v-km" class="hide"></section>
+  <section id="v-registro" class="hide"></section>
+  <section id="v-piano" class="hide"></section>
+  <section id="v-dati" class="hide"></section>
+</main>
+
+<dialog id="dlg-km">
+  <form method="dialog" id="f-km">
+    <h2 style="margin-top:0">Quanti km segna il contachilometri?</h2>
+    <p class="muted" id="km-msg"></p>
+    <div class="row">
+      <div class="f"><label>Km</label><input type="number" id="km-val" min="0" step="1" required inputmode="numeric"></div>
+      <div class="f"><label>Data</label><input type="date" id="km-data" required></div>
+    </div>
+    <p class="muted" id="km-warn" style="color:var(--bad)"></p>
+    <div class="row"><span class="sp"></span>
+      <button type="button" class="btn" id="km-dopo">Più tardi</button>
+      <button type="submit" class="btn pri">Salva</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-reg">
+  <form method="dialog" id="f-reg">
+    <h2 style="margin-top:0" id="reg-tit">Registra intervento</h2>
+    <div class="row">
+      <div class="f"><label>Data</label><input type="date" id="reg-data" required></div>
+      <div class="f"><label>Km (vuoto se non serve)</label><input type="number" id="reg-km" min="0" step="1" inputmode="numeric"></div>
+      <div class="f"><label>Costo (€)</label><input type="number" id="reg-costo" min="0" step="0.01" inputmode="decimal"></div>
+    </div>
+    <div class="f"><label>Interventi eseguiti (azzerano le scadenze)</label><div class="chk" id="reg-voci"></div></div>
+    <div class="f"><label>Chi l'ha fatto</label><input id="reg-chi" placeholder="fai-da-te, officina…" style="width:100%"></div>
+    <div class="f"><label>Ricambi e note</label><textarea id="reg-nota" rows="3" style="width:100%" placeholder="marca olio, codici filtri, fattura n°…"></textarea></div>
+    <div class="row"><button type="button" class="btn del hide" id="reg-elimina">Elimina</button><span class="sp"></span>
+      <button type="button" class="btn" id="reg-annulla">Annulla</button>
+      <button type="submit" class="btn pri">Salva</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-int">
+  <form method="dialog" id="f-int">
+    <h2 style="margin-top:0" id="int-tit">Intervento</h2>
+    <div class="f"><label>Nome</label><input id="int-nome" required style="width:100%"></div>
+    <div class="row">
+      <div class="f"><label>Ogni km (vuoto = no)</label><input type="number" id="int-km" min="0" step="500"></div>
+      <div class="f"><label>Ogni mesi (vuoto = no)</label><input type="number" id="int-mesi" min="0" step="1"></div>
+    </div>
+    <div class="f"><label>Chi</label><input id="int-chi" style="width:100%"></div>
+    <div class="f"><label>Note</label><input id="int-nota" style="width:100%"></div>
+    <div class="row"><button type="button" class="btn del" id="int-elimina">Elimina</button><span class="sp"></span>
+      <button type="button" class="btn" id="int-annulla">Annulla</button>
+      <button type="submit" class="btn pri">Salva</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const CHIAVE = "qashqai-manutenzione-v1";
+const GIORNO = 86400000;
+
+const PIANO_BASE = [
+  ["olio", "Olio motore + filtro olio + guarnizione tappo", 15000, 12, "fai-da-te", "il più importante: protegge le bronzine del K9K"],
+  ["abitacolo", "Filtro abitacolo", 15000, 12, "fai-da-te", ""],
+  ["aria", "Filtro aria", 30000, 24, "fai-da-te", "prima se si fanno spesso strade bianche"],
+  ["gasolio", "Filtro gasolio", 30000, 24, "fai-da-te", "pulizia assoluta e adescamento con la pompetta"],
+  ["spurgo", "Spurgo acqua dal filtro gasolio", null, 12, "fai-da-te", "in autunno"],
+  ["cambio", "Olio cambio manuale", 90000, null, "fai-da-te", ""],
+  ["freni_liq", "Liquido freni (DOT 4)", null, 24, "fai-da-te o officina", ""],
+  ["distribuzione", "Kit distribuzione + pompa acqua + cinghia servizi", 120000, 60, "officina", "se si rompe la cinghia il motore è da buttare"],
+  ["refrigerante", "Liquido refrigerante (Type D)", 120000, 60, "officina", "insieme alla distribuzione"],
+  ["freni_ctrl", "Controllo freni (pastiglie, dischi, pinze)", 15000, 12, "fai-da-te", ""],
+  ["sotto", "Controllo sospensioni, cuffie, sottoscocca", 15000, 12, "fai-da-te", "ruggine, perdite, giochi"],
+  ["batteria", "Controllo batteria e morsetti", null, 12, "fai-da-te", "prima dell'inverno, almeno 12,4 V a motore spento"],
+  ["spazzole", "Spazzole tergicristallo", null, 12, "fai-da-te", "in autunno"],
+  ["clima", "Controllo climatizzatore", null, 24, "officina", "ricarica solo se raffredda poco"],
+  ["revisione", "Revisione", null, 24, "centro revisioni", "registra la data dell'ultima revisione"],
+  ["bollo", "Bollo (circa 222 €)", null, 12, "tu", "registra la data dell'ultimo pagamento"],
+  ["assicurazione", "Assicurazione", null, 12, "tu", "registra la data di decorrenza"],
+  ["candelette", "Candelette", null, null, "officina", "solo se l'avviamento a freddo è difficile"],
+  ["egr", "Pulizia valvola EGR", null, null, "officina", "solo con sintomi: fumo nero, buchi di potenza"]
+];
+
+function nuovoStato() {
+  return {
+    veicolo: "Nissan Qashqai J10 1.5 dCi 106 CV (2010)",
+    letture: [],
+    piano: PIANO_BASE.map(([id, nome, km, mesi, chi, nota]) => ({id, nome, km, mesi, chi, nota})),
+    registro: [],
+    imp: {giorniPromemoria: 14, avvisoKm: 1500, avvisoGiorni: 30, kmAnnoStimati: 15000},
+    rinviatoFino: null
+  };
+}
+
+let S, memoriaOk = true;
+try { S = JSON.parse(localStorage.getItem(CHIAVE)) || nuovoStato(); } catch (e) { S = nuovoStato(); memoriaOk = false; }
+function salva() {
+  try { localStorage.setItem(CHIAVE, JSON.stringify(S)); memoriaOk = true; }
+  catch (e) { memoriaOk = false; }
+}
+
+// ---------- utilità ----------
+const $ = id => document.getElementById(id);
+const oggiISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const giorno = iso => new Date(iso + "T12:00:00");
+const fmtKm = n => n == null ? "–" : Math.round(n).toLocaleString("it-IT") + " km";
+const fmtData = iso => iso ? giorno(iso).toLocaleDateString("it-IT", {day: "2-digit", month: "short", year: "numeric"}) : "–";
+const fmtEuro = n => n == null || n === "" ? "" : Number(n).toLocaleString("it-IT", {style: "currency", currency: "EUR"});
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+function addMesi(iso, m) { const d = giorno(iso); const g = d.getDate(); d.setMonth(d.getMonth() + m); if (d.getDate() < g) d.setDate(0); return d; }
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200); }
+
+// tutte le osservazioni dei km: letture + registro
+function osservazioni() {
+  const o = S.letture.map(l => ({data: l.data, km: l.km}));
+  S.registro.forEach(r => { if (r.km != null) o.push({data: r.data, km: r.km}); });
+  return o.sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : a.km - b.km);
+}
+function kmAttuali() {
+  const o = osservazioni();
+  if (!o.length) return null;
+  return Math.max(...o.map(x => x.km));
+}
+function ultimaLettura() {
+  const o = osservazioni();
+  return o.length ? o[o.length - 1] : null;
+}
+// km al giorno: dalle osservazioni degli ultimi 12 mesi (almeno 20 giorni di intervallo), altrimenti stima impostata
+function kmGiorno() {
+  const o = osservazioni();
+  if (o.length >= 2) {
+    const ult = o[o.length - 1];
+    const limite = giorno(ult.data).getTime() - 365 * GIORNO;
+    const prima = o.find(x => giorno(x.data).getTime() >= limite) || o[0];
+    const gg = (giorno(ult.data) - giorno(prima.data)) / GIORNO;
+    if (gg >= 20 && ult.km > prima.km) return {v: (ult.km - prima.km) / gg, misurato: true};
+  }
+  return {v: (S.imp.kmAnnoStimati || 15000) / 365, misurato: false};
+}
+// km stimati oggi (ultima lettura + km/giorno trascorsi)
+function kmStimatiOggi() {
+  const u = ultimaLettura();
+  if (!u) return null;
+  const gg = Math.max(0, (giorno(oggiISO()) - giorno(u.data)) / GIORNO);
+  return Math.max(kmAttuali(), u.km + gg * kmGiorno().v);
+}
+
+function ultimoFatto(idInt) {
+  let best = null;
+  S.registro.forEach(r => {
+    if ((r.voci || []).includes(idInt) && (!best || r.data > best.data || (r.data === best.data && (r.km || 0) > (best.km || 0)))) best = r;
+  });
+  return best;
+}
+
+function statoIntervento(p) {
+  const u = ultimoFatto(p.id);
+  const res = {p, ultimo: u, perKm: !!p.km, perTempo: !!p.mesi};
+  if (!p.km && !p.mesi) { res.stato = "sintomo"; return res; }
+  if (!u) { res.stato = "nd"; return res; }
+  const oggi = giorno(oggiISO());
+  const kmOggi = kmStimatiOggi();
+  const kg = kmGiorno().v;
+  let frazioni = [];
+  let stato = "ok";
+  if (p.km && u.km != null) {
+    res.scadKm = u.km + p.km;
+    res.mancaKm = kmOggi == null ? null : res.scadKm - kmOggi;
+    if (res.mancaKm != null) {
+      res.dataStimataKm = new Date(oggi.getTime() + Math.max(0, res.mancaKm) / kg * GIORNO);
+      frazioni.push(1 - res.mancaKm / p.km);
+      if (res.mancaKm <= 0) stato = "bad"; else if (res.mancaKm <= S.imp.avvisoKm && stato !== "bad") stato = "warn";
+    }
+  }
+  if (p.mesi) {
+    res.scadData = addMesi(u.data, p.mesi);
+    res.mancaGiorni = Math.round((res.scadData - oggi) / GIORNO);
+    const durata = (res.scadData - giorno(u.data)) / GIORNO;
+    frazioni.push(1 - res.mancaGiorni / durata);
+    if (res.mancaGiorni <= 0) stato = "bad"; else if (res.mancaGiorni <= S.imp.avvisoGiorni && stato !== "bad") stato = "warn";
+  }
+  res.frazione = frazioni.length ? Math.max(...frazioni) : 0;
+  res.stato = stato;
+  // la scadenza che arriva prima (per ordinare)
+  const dateC = [res.scadData, res.dataStimataKm].filter(Boolean).map(d => d.getTime());
+  res.primaScad = dateC.length ? Math.min(...dateC) : Infinity;
+  return res;
+}
+
+// ---------- viste ----------
+const ORD = {bad: 0, warn: 1, nd: 2, ok: 3, sintomo: 4};
+const ETI = {bad: ["Scaduto", "s-bad"], warn: ["Vicino", "s-warn"], ok: ["In regola", "s-ok"], nd: ["Da registrare", "s-nd"]};
+
+function testoScadenza(r) {
+  const parti = [];
+  if (r.perKm) {
+    if (r.mancaKm == null) parti.push("ogni " + fmtKm(r.p.km));
+    else if (r.mancaKm <= 0) parti.push("<b>superato di " + fmtKm(-r.mancaKm) + "</b> (a " + fmtKm(r.scadKm) + ")");
+    else parti.push("tra " + fmtKm(r.mancaKm) + " (a " + fmtKm(r.scadKm) + ", verso " + r.dataStimataKm.toLocaleDateString("it-IT", {month: "short", year: "numeric"}) + ")");
+  }
+  if (r.perTempo) {
+    if (r.mancaGiorni <= 0) parti.push("<b>scaduto il " + fmtData(r.scadData.toISOString().slice(0, 10)) + "</b>");
+    else parti.push("entro il " + r.scadData.toLocaleDateString("it-IT", {day: "2-digit", month: "short", year: "numeric"}) +
+      (r.mancaGiorni <= 60 ? " (" + r.mancaGiorni + " giorni)" : ""));
+  }
+  return parti.join(" · ");
+}
+
+function vistaStato() {
+  const el = $("v-stato");
+  const kmA = kmAttuali();
+  const u = ultimaLettura();
+  const kg = kmGiorno();
+  const righe = S.piano.map(statoIntervento);
+  const conta = {bad: 0, warn: 0, nd: 0, ok: 0};
+  righe.forEach(r => { if (conta[r.stato] != null) conta[r.stato]++; });
+  let h = memoriaOk ? "" : `<div class="card s-bad">Questo browser non permette di salvare i dati di questa pagina:
+    quello che inserisci si perde alla chiusura. Apri il file con Chrome, Edge o Firefox, oppure scarica un backup prima di chiudere.</div>`;
+  if (kmA == null) {
+    h += `<div class="card"><h2 style="margin-top:0">Primo avvio</h2>
+      <p>1. Inserisci i km attuali. 2. Registra gli interventi già fatti (tagliando, distribuzione, ultima revisione, bollo, assicurazione): da lì partono le scadenze.</p>
+      <button class="btn pri" onclick="chiediKm(true)">Inserisci i km</button></div>`;
+  }
+  h += `<div class="kpis">
+    <div class="card"><div class="muted">Contachilometri</div><div class="big">${kmA == null ? "–" : Math.round(kmA).toLocaleString("it-IT")}</div>
+      <div class="muted">${u ? "letto il " + fmtData(u.data) : "nessuna lettura"}</div></div>
+    <div class="card"><div class="muted">Percorrenza</div><div class="big">${Math.round(kg.v * 365).toLocaleString("it-IT")}</div>
+      <div class="muted">km/anno ${kg.misurato ? "misurati dalle letture" : "stimati (servono letture a 3 settimane di distanza)"}</div></div>
+    <div class="card"><div class="muted">Situazione</div>
+      <div class="row" style="margin-top:6px">
+        <span class="pill s-bad">${conta.bad} ${conta.bad===1?"scaduto":"scaduti"}</span><span class="pill s-warn">${conta.warn} ${conta.warn===1?"vicino":"vicini"}</span>
+        ${conta.nd ? `<span class="pill s-nd">${conta.nd} da registrare</span>` : ""}</div></div>
+  </div>
+  <div class="row" style="margin:4px 0 12px"><button class="btn pri" onclick="chiediKm(true)">Aggiorna km</button>
+    <button class="btn" onclick="apriRegistro()">Registra intervento</button></div>`;
+  const conScad = righe.filter(r => r.stato !== "sintomo").sort((a, b) => ORD[a.stato] - ORD[b.stato] || (a.primaScad || 0) - (b.primaScad || 0));
+  conScad.forEach(r => {
+    const [eti, cls] = ETI[r.stato];
+    const barCls = r.stato === "bad" ? "b-bad" : r.stato === "warn" ? "b-warn" : "b-ok";
+    const pct = Math.max(2, Math.min(100, Math.round((r.frazione || 0) * 100)));
+    h += `<div class="card it">
+      <div><div class="nome">${esc(r.p.nome)}</div></div>
+      <div class="row"><span class="pill ${cls}">${eti}</span><button class="btn small" onclick="apriRegistro(null,'${r.p.id}')">Fatto</button></div>
+      ${r.stato === "nd" ? `<div class="det">Mai registrato. Ogni ${[r.p.km ? fmtKm(r.p.km) : "", r.p.mesi ? r.p.mesi + " mesi" : ""].filter(Boolean).join(" o ")}. Premi "Fatto" e indica data e km dell'ultima volta.</div>`
+        : `<div class="bar"><i class="${barCls}" style="width:${pct}%"></i></div>
+           <div class="det">${testoScadenza(r)}<br>Ultima volta: ${fmtData(r.ultimo.data)}${r.ultimo.km != null ? " a " + fmtKm(r.ultimo.km) : ""}${r.p.nota ? " · " + esc(r.p.nota) : ""}</div>`}
+    </div>`;
+  });
+  const sint = righe.filter(r => r.stato === "sintomo");
+  if (sint.length) {
+    h += `<h2>Solo se servono</h2>`;
+    sint.forEach(r => {
+      h += `<div class="card it"><div class="nome">${esc(r.p.nome)}</div>
+        <button class="btn small" onclick="apriRegistro(null,'${r.p.id}')">Fatto</button>
+        <div class="det">${esc(r.p.nota)}${r.ultimo ? " · ultima volta " + fmtData(r.ultimo.data) : ""}</div></div>`;
+    });
+  }
+  el.innerHTML = h;
+}
+
+function vistaKm() {
+  const el = $("v-km");
+  const L = [...S.letture].sort((a, b) => a.data < b.data ? 1 : -1);
+  let h = `<div class="row" style="margin-bottom:10px"><button class="btn pri" onclick="chiediKm(true)">Nuova lettura</button></div>`;
+  if (!L.length) h += `<div class="card muted">Nessuna lettura. I km registrati con gli interventi contano comunque.</div>`;
+  else {
+    h += `<div class="card"><table><thead><tr><th>Data</th><th class="n">Km</th><th class="n">Δ km</th><th class="n">km/giorno</th><th></th></tr></thead><tbody>`;
+    L.forEach((l, i) => {
+      const prec = L[i + 1];
+      let d = "", kg = "";
+      if (prec) { d = l.km - prec.km; const gg = (giorno(l.data) - giorno(prec.data)) / GIORNO; kg = gg > 0 ? (d / gg).toFixed(0) : ""; }
+      h += `<tr><td>${fmtData(l.data)}</td><td class="n">${l.km.toLocaleString("it-IT")}</td><td class="n">${d === "" ? "" : d.toLocaleString("it-IT")}</td>
+        <td class="n">${kg}</td><td class="n"><button class="btn small del" onclick="eliminaLettura('${l.id}')">×</button></td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+  }
+  el.innerHTML = h;
+}
+
+function vistaRegistro() {
+  const el = $("v-registro");
+  const R = [...S.registro].sort((a, b) => a.data < b.data ? 1 : a.data > b.data ? -1 : (b.km || 0) - (a.km || 0));
+  const nomi = Object.fromEntries(S.piano.map(p => [p.id, p.nome]));
+  const tot = R.reduce((s, r) => s + (Number(r.costo) || 0), 0);
+  let h = `<div class="row" style="margin-bottom:10px"><button class="btn pri" onclick="apriRegistro()">Registra intervento</button>
+    <span class="sp"></span><span class="muted">Totale spese registrate: <b>${fmtEuro(tot)}</b></span></div>`;
+  if (!R.length) h += `<div class="card muted">Ancora nessun intervento registrato.</div>`;
+  R.forEach(r => {
+    h += `<div class="card"><div class="row"><b>${fmtData(r.data)}</b><span class="muted">${r.km != null ? fmtKm(r.km) : ""}</span>
+      <span class="sp"></span><span>${fmtEuro(r.costo)}</span><button class="btn small" onclick="apriRegistro('${r.id}')">Modifica</button></div>
+      <div>${(r.voci || []).map(v => esc(nomi[v] || v)).join(" · ") || "<span class='muted'>(nessuna voce del piano)</span>"}</div>
+      ${r.chi || r.nota ? `<div class="muted">${esc(r.chi)}${r.chi && r.nota ? " · " : ""}${esc(r.nota)}</div>` : ""}</div>`;
+  });
+  el.innerHTML = h;
+}
+
+function vistaPiano() {
+  const el = $("v-piano");
+  let h = `<p class="muted">Intervalli usati per calcolare le scadenze: vale la prima che arriva, km o tempo. Tocca una riga per modificarla.</p>
+    <div class="card"><table><thead><tr><th>Intervento</th><th class="n">Ogni km</th><th class="n">Ogni mesi</th><th>Chi</th></tr></thead><tbody>`;
+  S.piano.forEach(p => {
+    h += `<tr style="cursor:pointer" onclick="apriIntervento('${p.id}')"><td>${esc(p.nome)}${p.nota ? `<div class="muted">${esc(p.nota)}</div>` : ""}</td>
+      <td class="n">${p.km ? p.km.toLocaleString("it-IT") : "–"}</td><td class="n">${p.mesi || "–"}</td><td>${esc(p.chi)}</td></tr>`;
+  });
+  h += `</tbody></table></div><button class="btn" onclick="apriIntervento(null)">Aggiungi intervento</button>`;
+  el.innerHTML = h;
+}
+
+function vistaDati() {
+  const el = $("v-dati");
+  el.innerHTML = `
+  <div class="card"><h2 style="margin-top:0">Backup</h2>
+    <p class="muted">I dati restano solo in questo browser, su questo dispositivo. Scarica un backup ogni tanto (e prima di cambiare telefono o PC o cancellare i dati del browser).</p>
+    <div class="row"><button class="btn pri" onclick="esporta()">Scarica backup</button>
+      <button class="btn" onclick="$('imp-file').click()">Ripristina da backup</button>
+      <input type="file" id="imp-file" accept="application/json,.json" class="hide" onchange="importa(this.files[0])"></div></div>
+  <div class="card"><h2 style="margin-top:0">Promemoria nel calendario</h2>
+    <p class="muted">L'app ti chiede i km quando la apri, se l'ultima lettura ha più di ${S.imp.giorniPromemoria} giorni. Per ricordarti di aprirla, aggiungi al calendario del telefono un promemoria mensile.</p>
+    <button class="btn" onclick="scaricaIcs()">Scarica promemoria mensile (.ics)</button></div>
+  <div class="card"><h2 style="margin-top:0">Impostazioni</h2>
+    <div class="f"><label>Auto</label><input id="i-veic" value="${esc(S.veicolo)}" style="width:100%"></div>
+    <div class="row">
+      <div class="f"><label>Chiedi i km dopo (giorni)</label><input type="number" id="i-gg" min="1" value="${S.imp.giorniPromemoria}"></div>
+      <div class="f"><label>Avviso "vicino" (km)</label><input type="number" id="i-akm" min="0" step="100" value="${S.imp.avvisoKm}"></div>
+      <div class="f"><label>Avviso "vicino" (giorni)</label><input type="number" id="i-agg" min="0" value="${S.imp.avvisoGiorni}"></div>
+      <div class="f"><label>Km/anno stimati</label><input type="number" id="i-kma" min="1000" step="1000" value="${S.imp.kmAnnoStimati}"></div>
+    </div>
+    <button class="btn pri" onclick="salvaImp()">Salva impostazioni</button></div>
+  <div class="card"><h2 style="margin-top:0">Azzera</h2>
+    <p class="muted">Cancella tutti i dati di questo browser. Scarica prima un backup.</p>
+    <button class="btn del" onclick="azzera()">Cancella tutto</button></div>`;
+}
+
+function rendi() {
+  $("titolo").textContent = "Manutenzione " + (S.veicolo.split(" ").slice(1, 2).join(" ") || "auto");
+  $("sottotitolo").textContent = S.veicolo;
+  vistaStato(); vistaKm(); vistaRegistro(); vistaPiano(); vistaDati();
+}
+
+// ---------- azioni ----------
+let forzaKm = false;
+function chiediKm(forzata) {
+  forzaKm = !!forzata;
+  const u = ultimaLettura();
+  $("km-msg").textContent = u ? `Ultima lettura: ${fmtKm(u.km)} il ${fmtData(u.data)}. Stima di oggi: circa ${fmtKm(kmStimatiOggi())}.`
+    : "Prima lettura: guarda il contachilometri e scrivi i km.";
+  $("km-val").value = ""; $("km-data").value = oggiISO(); $("km-warn").textContent = ""; $("km-warn").dataset.ok = "";
+  $("dlg-km").showModal(); $("km-val").focus();
+}
+$("km-dopo").onclick = () => { if (!forzaKm) { S.rinviatoFino = new Date(Date.now() + 3 * GIORNO).toISOString().slice(0, 10); salva(); } $("dlg-km").close(); };
+$("f-km").onsubmit = e => {
+  const km = Math.round(Number($("km-val").value)), data = $("km-data").value;
+  if (!(km >= 0) || !data) { e.preventDefault(); return; }
+  const prima = osservazioni().filter(o => o.data <= data);
+  const maxPrima = prima.length ? Math.max(...prima.map(o => o.km)) : null;
+  if (maxPrima != null && km < maxPrima && $("km-warn").dataset.ok !== "1") {
+    e.preventDefault();
+    $("km-warn").textContent = `Attenzione: è meno dell'ultima lettura (${fmtKm(maxPrima)}). Premi di nuovo Salva per confermare.`;
+    $("km-warn").dataset.ok = "1"; return;
+  }
+  $("km-warn").dataset.ok = "";
+  S.letture.push({id: uid(), data, km}); S.rinviatoFino = null; salva(); rendi(); toast("Km salvati");
+};
+function eliminaLettura(id) { if (!confirm("Eliminare questa lettura?")) return; S.letture = S.letture.filter(l => l.id !== id); salva(); rendi(); }
+
+let regInModifica = null;
+function apriRegistro(idReg, idIntervento) {
+  regInModifica = idReg ? S.registro.find(r => r.id === idReg) : null;
+  const r = regInModifica;
+  $("reg-tit").textContent = r ? "Modifica intervento" : "Registra intervento";
+  $("reg-data").value = r ? r.data : oggiISO();
+  const ka = kmAttuali();
+  $("reg-km").value = r ? (r.km ?? "") : (ka != null ? Math.round(kmStimatiOggi()) : "");
+  $("reg-costo").value = r ? (r.costo ?? "") : "";
+  $("reg-chi").value = r ? (r.chi || "") : (idIntervento ? (S.piano.find(p => p.id === idIntervento) || {}).chi || "" : "");
+  $("reg-nota").value = r ? (r.nota || "") : "";
+  const sel = new Set(r ? r.voci : (idIntervento ? [idIntervento] : []));
+  $("reg-voci").innerHTML = S.piano.map(p => `<label><input type="checkbox" value="${p.id}" ${sel.has(p.id) ? "checked" : ""}> ${esc(p.nome)}</label>`).join("");
+  $("reg-elimina").classList.toggle("hide", !r);
+  $("dlg-reg").showModal();
+}
+$("reg-annulla").onclick = () => $("dlg-reg").close();
+$("reg-elimina").onclick = () => {
+  if (!regInModifica || !confirm("Eliminare questo intervento dal registro?")) return;
+  S.registro = S.registro.filter(r => r !== regInModifica); salva(); $("dlg-reg").close(); rendi();
+};
+$("f-reg").onsubmit = e => {
+  const voci = [...$("reg-voci").querySelectorAll("input:checked")].map(i => i.value);
+  const kmv = $("reg-km").value;
+  const rec = {data: $("reg-data").value, km: kmv === "" ? null : Math.round(Number(kmv)), costo: $("reg-costo").value === "" ? null : Number($("reg-costo").value),
+    voci, chi: $("reg-chi").value.trim(), nota: $("reg-nota").value.trim()};
+  if (!rec.data) { e.preventDefault(); return; }
+  if (regInModifica) Object.assign(regInModifica, rec); else S.registro.push({id: uid(), ...rec});
+  salva(); rendi(); toast("Intervento salvato");
+};
+
+let intInModifica = null;
+function apriIntervento(id) {
+  intInModifica = id ? S.piano.find(p => p.id === id) : null;
+  const p = intInModifica || {nome: "", km: null, mesi: null, chi: "", nota: ""};
+  $("int-tit").textContent = intInModifica ? "Modifica intervento" : "Nuovo intervento";
+  $("int-nome").value = p.nome; $("int-km").value = p.km ?? ""; $("int-mesi").value = p.mesi ?? "";
+  $("int-chi").value = p.chi || ""; $("int-nota").value = p.nota || "";
+  $("int-elimina").classList.toggle("hide", !intInModifica);
+  $("dlg-int").showModal();
+}
+$("int-annulla").onclick = () => $("dlg-int").close();
+$("int-elimina").onclick = () => {
+  if (!intInModifica || !confirm("Togliere questo intervento dal piano? Le righe del registro restano.")) return;
+  S.piano = S.piano.filter(p => p !== intInModifica); salva(); $("dlg-int").close(); rendi();
+};
+$("f-int").onsubmit = () => {
+  const v = {nome: $("int-nome").value.trim(), km: $("int-km").value ? Number($("int-km").value) : null,
+    mesi: $("int-mesi").value ? Number($("int-mesi").value) : null, chi: $("int-chi").value.trim(), nota: $("int-nota").value.trim()};
+  if (intInModifica) Object.assign(intInModifica, v); else S.piano.push({id: uid(), ...v});
+  salva(); rendi();
+};
+
+function salvaImp() {
+  S.veicolo = $("i-veic").value.trim() || S.veicolo;
+  S.imp.giorniPromemoria = Math.max(1, Number($("i-gg").value) || 14);
+  S.imp.avvisoKm = Math.max(0, Number($("i-akm").value) || 0);
+  S.imp.avvisoGiorni = Math.max(0, Number($("i-agg").value) || 0);
+  S.imp.kmAnnoStimati = Math.max(1000, Number($("i-kma").value) || 15000);
+  salva(); rendi(); toast("Impostazioni salvate");
+}
+function scarica(nome, testo, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([testo], {type: tipo}));
+  a.download = nome; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function esporta() { scarica("manutenzione-qashqai-" + oggiISO() + ".json", JSON.stringify(S, null, 2), "application/json"); }
+function importa(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.piano) || !Array.isArray(d.registro) || !Array.isArray(d.letture)) throw new Error("formato");
+      if (!confirm("Sostituire i dati attuali con quelli del backup?")) return;
+      S = Object.assign(nuovoStato(), d); S.imp = Object.assign(nuovoStato().imp, d.imp || {});
+      salva(); rendi(); toast("Backup ripristinato");
+    } catch (e) { alert("Il file non è un backup valido di questa app."); }
+  };
+  r.readAsText(f);
+}
+function scaricaIcs() {
+  // pubblicata su https: file statico (su iPhone Safari propone di aggiungerlo al Calendario)
+  if (location.protocol.startsWith("http")) { location.href = "promemoria-km.ics"; return; }
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1);
+  const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + "01";
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//manutenzione-qashqai//IT", "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT", "UID:km-qashqai-" + uid() + "@locale", "DTSTAMP:" + stamp,
+    "DTSTART;VALUE=DATE:" + ymd, "RRULE:FREQ=MONTHLY;BYMONTHDAY=1",
+    "SUMMARY:Qashqai: aggiorna i km e controlla i livelli",
+    "DESCRIPTION:Apri l'app di manutenzione\\, inserisci i km del contachilometri e fai la verifica mensile (olio\\, refrigerante\\, freni\\, gomme\\, luci).",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Aggiorna i km della Qashqai", "TRIGGER:PT9H", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  scarica("promemoria-km-qashqai.ics", ics, "text/calendar");
+}
+function azzera() {
+  if (!confirm("Cancellare tutti i dati? Non si può annullare.")) return;
+  S = nuovoStato(); salva(); rendi();
+}
+
+// navigazione
+$("nav").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hide", s.id !== "v-" + b.dataset.v));
+};
+
+// app installabile e utilizzabile offline quando è pubblicata su https
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// avvio: chiede i km se l'ultima lettura è vecchia
+rendi();
+(function promemoria() {
+  const u = ultimaLettura();
+  if (S.rinviatoFino && oggiISO() < S.rinviatoFino) return;
+  if (!u) { if (S.registro.length === 0) chiediKm(false); return; }
+  const gg = (giorno(oggiISO()) - giorno(u.data)) / GIORNO;
+  if (gg >= S.imp.giorniPromemoria) chiediKm(false);
+})();
+</script>
+</body>
+</html>
